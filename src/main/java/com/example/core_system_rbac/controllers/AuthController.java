@@ -8,7 +8,9 @@ import com.example.core_system_rbac.dtos.response.UserResponse;
 import com.example.core_system_rbac.entities.RefreshToken;
 import com.example.core_system_rbac.entities.User;
 import com.example.core_system_rbac.exceptions.TokenRefreshException;
+import com.example.core_system_rbac.mappers.UserMapper;
 import com.example.core_system_rbac.repositories.IUserRepository;
+import com.example.core_system_rbac.services.AuthService;
 import com.example.core_system_rbac.services.NotificationService;
 import com.example.core_system_rbac.services.RefreshTokenService;
 import com.example.core_system_rbac.services.UserService;
@@ -40,6 +42,7 @@ public class AuthController {
     UserService userService;
     RefreshTokenService refreshTokenService;
     IUserRepository userRepository; // Cần dùng để lấy ID user tạo Refresh Token
+    AuthService authService;
 
     @Autowired
     private NotificationService notificationService;
@@ -51,28 +54,32 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
-        );
-
-        UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmail());
-        String jwtToken = jwtUtils.generateToken(userDetails);
-
-        User user = userRepository.findByEmailAndIsDeletedFalse(request.getEmail()).orElseThrow();
-
-        // Tạo Refresh Token
-        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getId());
-        UserResponse userResponse = userService.getUserByEmail(request.getEmail());
-
-        AuthResponse authResponse = AuthResponse.builder()
-                .token(jwtToken)
-                .refreshToken(refreshToken.getToken())
-                .type("Bearer")
-                .user(userResponse)
-                .build();
-        notificationService.notifyAdmin(userDetails.getUsername());
-        return ResponseEntity.ok(authResponse);
+//    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+//        //System.out.println();
+//        authenticationManager.authenticate(
+//                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
+//        );
+//
+//        UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmail());
+//        String jwtToken = jwtUtils.generateToken(userDetails);
+//
+//        User user = userRepository.findByEmailAndIsDeletedFalse(request.getEmail()).orElseThrow();
+//
+//        // Tạo Refresh Token
+//        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getId());
+//        UserResponse userResponse = userService.getUserByEmail(request.getEmail());
+//
+//        AuthResponse authResponse = AuthResponse.builder()
+//                .token(jwtToken)
+//                .refreshToken(refreshToken.getToken())
+//                .type("Bearer")
+//                .user(userResponse)
+//                .build();
+//        //notificationService.notifyAdmin(userDetails.getUsername());
+//        return ResponseEntity.ok(authResponse);
+//    }
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request){
+        return ResponseEntity.ok(authService.login(request));
     }
 
     // ==========================================
