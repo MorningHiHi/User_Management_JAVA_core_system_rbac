@@ -45,17 +45,17 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/login","/api/v1/auth/register").permitAll()
 //
 //                        // Mở cửa cho Swagger (Nếu bạn có dùng)
-//                        .requestMatchers(
+                        .requestMatchers(
 //                                "/v3/api-docs",
-//                                "/v3/api-docs/**",
+                                "/v3/api-docs/**",
 //                                "/swagger-resources",
 //                                "/swagger-resources/**",
 //                                "/configuration/ui",
 //                                "/configuration/security",
-//                                "/swagger-ui/**",
-//                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
 //                                "/ws-notifications/**"
-//                        ).permitAll()
+                        ).permitAll()
                         // Mở cửa cho các request "pre-flight" của trình duyệt (Lỗi CORS)
                         //.requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         // Tất cả API còn lại phải xác thực
