@@ -39,23 +39,23 @@ public class SecurityConfig {
 
                         .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
 
-                        .requestMatchers("/**","/products","/login","/login/**" ,"/home","/homedynamic/*" ,"/index.html", "/css/**", "/js/**", "/images/**", "/static/**","/error").permitAll()
-
-                        // ĐẢM BẢO DÒNG NÀY KHỚP VỚI @RequestMapping CỦA AuthController
-                        .requestMatchers("/api/v1/auth/**").permitAll()
-
-                        // Mở cửa cho Swagger (Nếu bạn có dùng)
-                        .requestMatchers(
-                                "/v3/api-docs",
-                                "/v3/api-docs/**",
-                                "/swagger-resources",
-                                "/swagger-resources/**",
-                                "/configuration/ui",
-                                "/configuration/security",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/ws-notifications/**"
-                        ).permitAll()
+//                        .requestMatchers("/**","/products","/login","/login/**" ,"/home","/homedynamic/*" ,"/index.html", "/css/**", "/js/**", "/images/**", "/static/**","/error").permitAll()
+//
+//                        // ĐẢM BẢO DÒNG NÀY KHỚP VỚI @RequestMapping CỦA AuthController
+                        .requestMatchers("/api/v1/auth/login","/api/v1/auth/register").permitAll()
+//
+//                        // Mở cửa cho Swagger (Nếu bạn có dùng)
+//                        .requestMatchers(
+//                                "/v3/api-docs",
+//                                "/v3/api-docs/**",
+//                                "/swagger-resources",
+//                                "/swagger-resources/**",
+//                                "/configuration/ui",
+//                                "/configuration/security",
+//                                "/swagger-ui/**",
+//                                "/swagger-ui.html",
+//                                "/ws-notifications/**"
+//                        ).permitAll()
                         // Mở cửa cho các request "pre-flight" của trình duyệt (Lỗi CORS)
                         //.requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         // Tất cả API còn lại phải xác thực
