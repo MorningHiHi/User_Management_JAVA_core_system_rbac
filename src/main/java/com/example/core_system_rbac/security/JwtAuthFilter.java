@@ -65,12 +65,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
-            filterChain.doFilter(request, response);
 
         } catch (Exception ex) {
             // Chuyển hướng xử lý lỗi sang hàm tự viết
             handleJwtError(request, response, ex);
         }
+        filterChain.doFilter(request, response);
     }
 
     // Hàm ghi trực tiếp lỗi ra dạng JSON
