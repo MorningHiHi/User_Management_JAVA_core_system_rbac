@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -53,6 +54,11 @@ public class PermissionService {
                 .map(permissionMapper::toResponse);
     }
 
+    @Transactional(readOnly = true)
+    public Set<String> getAllPermissions() {
+        return permissionRepository.findAllPermissionsCode();
+    }
+
     @Transactional
     public void deletePermission(UUID id) {
         Permission permission = permissionRepository.findById(id)
@@ -68,4 +74,9 @@ public class PermissionService {
 
         permissionRepository.restore(permission.getId());
     }
+
+    public Set<String> getPermissionsByUserId(UUID userId) {
+        return permissionRepository.findPermissionCodesByUserId(userId);
+    }
+
 }

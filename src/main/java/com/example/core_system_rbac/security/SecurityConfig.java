@@ -1,6 +1,7 @@
 package com.example.core_system_rbac.security;
 
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,7 +43,7 @@ public class SecurityConfig {
 //                        .requestMatchers("/**","/products","/login","/login/**" ,"/home","/homedynamic/*" ,"/index.html", "/css/**", "/js/**", "/images/**", "/static/**","/error").permitAll()
 //
 //                        // ĐẢM BẢO DÒNG NÀY KHỚP VỚI @RequestMapping CỦA AuthController
-                        .requestMatchers("/api/v1/auth/login","/api/v1/auth/register").permitAll()
+                        .requestMatchers("/api/v1/auth/**").permitAll()
 //
 //                        // Mở cửa cho Swagger (Nếu bạn có dùng)
                         .requestMatchers(
@@ -60,6 +61,18 @@ public class SecurityConfig {
                         //.requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         // Tất cả API còn lại phải xác thực
                         .anyRequest().authenticated()
+                )
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((req, res, e) -> {
+                            res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            res.setContentType("application/json;charset=UTF-8");
+                            res.getWriter().write("{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Vui lòng đăng nhập để tiếp tục\"}");
+                        })
+                        .accessDeniedHandler((req, res, e) -> {
+                            res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            res.setContentType("application/json;charset=UTF-8");
+                            res.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"Bạn không có quyền thực hiện thao tác này\"}");
+                        })
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 

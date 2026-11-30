@@ -43,6 +43,9 @@ public class Permission extends BaseObject {
     @Column(name = "is_delete", nullable = false)
     Boolean isDeleted;
 
+    @Column(name = "code", nullable = false, unique = true, length = 100)
+    private String code;
+
     // --- LIÊN KẾT ĐẾN BẢNG TRUNG GIAN ROLE_PERMISSION ---
     @OneToMany(mappedBy = "permission", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

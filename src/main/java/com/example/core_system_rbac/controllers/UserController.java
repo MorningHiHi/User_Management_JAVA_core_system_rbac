@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import com.example.core_system_rbac.services.UserService;
@@ -35,6 +36,7 @@ public class UserController {
     // Method: POST | URL: /api/v1/users
     // ==========================================
     @PostMapping
+    @PreAuthorize("hasAuthority('USER:CREATE')")
     public ResponseEntity<UserResponse> createUser(
             @Valid @RequestBody UserCreateRequest request) {
 
@@ -48,6 +50,7 @@ public class UserController {
     // Method: GET | URL: /api/v1/users/{id}
     // ==========================================
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('USER:READ')")
     public ResponseEntity<UserResponse> getUserById(@PathVariable UUID id) {
 
         // Trả về mã 200 (OK) kèm dữ liệu
@@ -60,6 +63,7 @@ public class UserController {
     // Method: GET | URL: /api/v1/users?page=0&size=10
     // ==========================================
     @GetMapping
+    @PreAuthorize("hasAuthority('USER:READ')")
     public ResponseEntity<Page<UserResponse>> getAllUsers(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -79,6 +83,7 @@ public class UserController {
     // Method: DELETE | URL: /api/v1/users/{id}?deep=true
     // ==========================================
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('USER:DELETE')")
     public ResponseEntity<Void> deleteUser(
             @PathVariable UUID id,
             @RequestParam(defaultValue = "false") boolean deep) {
@@ -95,6 +100,7 @@ public class UserController {
     // Method: PATCH | URL: /api/v1/users/{id}/restore
     // ==========================================
     @PatchMapping("/{id}/restore")
+    @PreAuthorize("hasAuthority('USER:UPDATE')")
     public ResponseEntity<Void> restoreUser(@PathVariable UUID id) {
 
         userService.restoreUser(id);
@@ -108,6 +114,7 @@ public class UserController {
     // Method: PATCH | URL: /api/v1/users/me/password
     // ==========================================
     @PatchMapping("/me/password")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Void> changeMyPassword(
             @Valid @RequestBody ChangePasswordRequest request,
             Principal principal) {
