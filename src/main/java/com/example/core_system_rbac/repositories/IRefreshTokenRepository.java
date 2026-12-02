@@ -13,6 +13,7 @@ import java.util.UUID;
 public interface IRefreshTokenRepository extends JpaRepository<RefreshToken, UUID> {
     Optional<RefreshToken> findByToken(String token);
     Optional<RefreshToken> findByUserId(UUID userId);
+    Optional<RefreshToken> deleteByUserId(UUID userId);
 
     @Modifying
     void deleteByUser(User user);

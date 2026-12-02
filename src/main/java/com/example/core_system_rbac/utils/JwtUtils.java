@@ -1,5 +1,6 @@
 package com.example.core_system_rbac.utils;
 
+import com.example.core_system_rbac.security.CustomUserDetails;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -24,19 +25,33 @@ public class JwtUtils {
     private long jwtExpiration;
 
     // Sinh Token khi user đăng nhập thành công
+//    public String generateToken(UserDetails userDetails) {
+//        return Jwts.builder()
+//                .subject(userDetails.getUsername())
+//                .issuedAt(new Date(System.currentTimeMillis()))
+//                .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
+//                .signWith(getSigningKey())
+//                .compact();
+//    }
+    // 1. Khi tạo token: gắn thêm claim tokenVersion
     public String generateToken(UserDetails userDetails) {
+        Integer tokenVersion = (userDetails instanceof CustomUserDetails customUser)
+                ? customUser.getTokenVersion()
+                : 0;
+
         return Jwts.builder()
                 .subject(userDetails.getUsername())
+                .claim("tokenVersion", tokenVersion)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(getSigningKey())
                 .compact();
     }
-    public String generateToken(String email, String roles) {
+    public String generateToken(String email, Integer tokenVersion) {
         return Jwts.builder()
                 .subject(email)
-                .claim("roles", roles)
-                .issuedAt(new Date())
+                .claim("tokenVersion", tokenVersion != null ? tokenVersion : 0)
+                .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(getSigningKey())
                 .compact();
@@ -48,9 +63,22 @@ public class JwtUtils {
     }
 
     // Kiểm tra token có hợp lệ không
+//    public boolean isTokenValid(String token, UserDetails userDetails) {
+//        final String username = extractUsername(token);
+//        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token);
+//    }
+    // 3. Khi kiểm tra token: phải khớp cả email, chưa hết hạn VÀ khớp tokenVersion trong DB
     public boolean isTokenValid(String token, UserDetails userDetails) {
         final String username = extractUsername(token);
-        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token);
+        if (!username.equals(userDetails.getUsername()) || isTokenExpired(token)) {
+            return false;
+        }
+
+        if (userDetails instanceof CustomUserDetails customUser) {
+            Integer tokenVersion = extractTokenVersion(token);
+            return tokenVersion != null && tokenVersion.equals(customUser.getTokenVersion());
+        }
+        return true;
     }
 
     private boolean isTokenExpired(String token) {
@@ -59,6 +87,11 @@ public class JwtUtils {
 
     private Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
+    }
+
+    // 2. Hàm lấy tokenVersion từ JWT
+    public Integer extractTokenVersion(String token) {
+        return extractClaim(token, claims -> claims.get("tokenVersion", Integer.class));
     }
 
     private <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {

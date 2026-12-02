@@ -52,11 +52,14 @@ public class CustomUserDetailsService implements UserDetailsService {
                 authorities.add(new SimpleGrantedAuthority(code))
         );
 
-        return org.springframework.security.core.userdetails.User.builder()
-                .username(user.getEmail()) // Hệ thống dùng Email làm tài khoản
-                .password(user.getPassword())
-                .authorities(authorities)
-                .disabled(!user.getIsActive())
-                .build();
+        return new CustomUserDetails(
+                user.getId(),
+                user.getEmail(),
+                user.getPassword(),
+                Boolean.TRUE.equals(user.getIsActive()),
+                user.getTokenVersion(),
+                user.getUserRoles(),
+                authorities
+        );
     }
 }

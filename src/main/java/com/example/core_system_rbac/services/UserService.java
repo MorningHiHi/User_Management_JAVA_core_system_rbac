@@ -9,6 +9,7 @@ import com.example.core_system_rbac.entities.User;
 import com.example.core_system_rbac.entities.UserRole;
 import com.example.core_system_rbac.exceptions.DuplicateResourceException;
 import com.example.core_system_rbac.exceptions.ResourceNotFoundException;
+import com.example.core_system_rbac.repositories.IRefreshTokenRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -35,6 +36,7 @@ public class UserService {
     IUserRepository userRepository;
     IRoleRepository roleRepository;
     IUserRoleRepository userRoleRepository;
+    IRefreshTokenRepository refreshTokenRepository;
 
     UserMapper userMapper;
 
@@ -184,6 +186,12 @@ public class UserService {
 
         // 4. Băm mật khẩu mới và lưu lại
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        // Tăng tokenVersion -> mọi Access Token cũ lập tức thành 401
+        user.setTokenVersion(user.getTokenVersion() + 1);
         userRepository.save(user);
+
+        // Xóa Refresh Token trong DB -> không thể dùng refresh token cũ để xin token mới
+        refreshTokenRepository.deleteByUserId( user.getId());
+        //userRepository.save(user);
     }
 }

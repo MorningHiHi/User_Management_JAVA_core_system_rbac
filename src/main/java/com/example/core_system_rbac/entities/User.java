@@ -122,6 +122,10 @@ public class User extends BaseObject {
     @Column(name = "is_delete", nullable = false)
     Boolean isDeleted;
 
+    //@Builder.Default
+    @Column(name = "token_version", nullable = false)
+    private Integer tokenVersion = 0;
+
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     Set<UserRole> userRoles = new HashSet<>();

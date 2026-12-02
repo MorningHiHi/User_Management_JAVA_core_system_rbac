@@ -71,7 +71,7 @@ public class AuthService {
         User account = userRepository.findByEmailAndIsDeletedFalse(request.getEmail())
                 .orElseThrow(() -> new BadCredentialsException("Email không đúng"));
         if (passwordEncoder.matches((CharSequence) request.getPassword(), account.getPassword())) {
-            String jwtToken = jwtUtils.generateToken(account.getEmail(), account.getUserRoles().toString());
+            String jwtToken = jwtUtils.generateToken(account.getEmail(), account.getTokenVersion());
             RefreshToken refreshToken = refreshTokenService.createRefreshToken(account.getId());
             UserResponse userResponse = userMapper.toResponse(account);
             return AuthResponse.builder()
